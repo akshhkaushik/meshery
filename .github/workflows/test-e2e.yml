@@ -87,6 +87,10 @@ jobs:
       # step exists to surface. Calling them all "expected" would hide that
       # behind the benign cases until the next push to master; calling them all
       # a misconfiguration would cry wolf on every fork and Dependabot PR.
+      # A push to a fork's own default branch is the third benign case and is
+      # checked first: github.repository is the fork there, so the upstream
+      # secret cannot resolve, and the run is Local-provider-only exactly as a
+      # fork pull request is.
       - name: Verify remote-provider credentials are available
         env:
           REMOTE_PROVIDER_TEST_USER_TOKEN: ${{ secrets.REMOTE_PROVIDER_TEST_USER_TOKEN }}
@@ -98,6 +102,10 @@ jobs:
         run: |
           if [ -n "$REMOTE_PROVIDER_TEST_USER_TOKEN" ]; then
             echo "Remote-provider credentials present (REMOTE_PROVIDER_TEST_USER_TOKEN resolved)."
+            exit 0
+          fi
+          if [ "$BASE_REPO" != "meshery/meshery" ]; then
+            echo "::notice::REMOTE_PROVIDER_TEST_USER_TOKEN is empty. Expected when the workflow runs in the fork ${BASE_REPO}, which cannot read the upstream repository's secrets. This build runs the Local provider only, so nothing here needs it."
             exit 0
           fi
           if [ "$EVENT_NAME" = "push" ]; then
