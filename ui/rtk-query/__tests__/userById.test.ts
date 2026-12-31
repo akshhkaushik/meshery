@@ -92,6 +92,6 @@ describe('useGetUserByIdQuery', () => {
     renderHook(() => userMod.useGetUserByIdQuery('user-1'), { wrapper });
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const req = fetchMock.mock.calls[0][0] as Request;
-    expect(req.url).toContain('/api/user/profile/user-1');
+    expect(req.url).toContain('/api/identity/users/profile/user-1');
   });
 });

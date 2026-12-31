@@ -411,7 +411,7 @@ describe('user endpoints', () => {
     );
   });
 
-  it('getUserProfileSummaryById GETs /api/user/profile/:id and normalizes the response', async () => {
+  it('getUserProfileSummaryById GETs /api/identity/users/profile/:id and normalizes the response', async () => {
     fetchMock.mockResolvedValue(
       okResponse({
         id: 'u-1',
@@ -426,7 +426,7 @@ describe('user endpoints', () => {
       api.endpoints.getUserProfileSummaryById.initiate({ id: 'u-1' }),
     );
     const req = fetchMock.mock.calls[0][0] as Request;
-    expect(req.url).toContain('/api/user/profile/u-1');
+    expect(req.url).toContain('/api/identity/users/profile/u-1');
     expect(res.data).toEqual({
       id: 'u-1',
       email: 'a@b',
@@ -686,7 +686,7 @@ describe('user endpoints', () => {
     renderHook(() => userMod.useGetUserByIdQuery('user-1'), { wrapper });
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const req = fetchMock.mock.calls[0][0] as Request;
-    expect(req.url).toContain('/api/user/profile/user-1');
+    expect(req.url).toContain('/api/identity/users/profile/user-1');
   });
 
   it('useGetUserByIdQuery options.skip=true tightens the inferred skip', async () => {
