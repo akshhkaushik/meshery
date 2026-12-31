@@ -189,7 +189,11 @@ jobs:
           touch .env
           set -a; . ./.env; set +a
           cd ui
-          if [ "${{ github.event_name }}" = "push" ]; then
+          # The full suite runs both Playwright projects, and the remote-provider
+          # project's setup test throws without credentials. A push in a fork has
+          # none, so it takes the Local project only, the same way a pull request
+          # already does - matching the pre-flight notice above.
+          if [ "${{ github.event_name }}" = "push" ] && [ -n "$PROVIDER_TOKEN" ]; then
             npm run test:e2e:ci:full -- --shard=${{ matrix.shard }}/4
           else
             npm run test:e2e:ci:local -- --shard=${{ matrix.shard }}/4
