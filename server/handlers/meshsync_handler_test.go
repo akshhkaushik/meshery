@@ -106,6 +106,22 @@ func TestGetMeshSyncResourceByID_InvalidUUID(t *testing.T) {
 	assertJSONErrorEnvelope(t, rec.Result())
 }
 
+// TestGetMeshSyncResourceByID_MalformedBase64CompositeID verifies that malformed
+// base64 payloads are rejected as invalid IDs rather than treated as lookup misses.
+func TestGetMeshSyncResourceByID_MalformedBase64CompositeID(t *testing.T) {
+	h, provider, _ := newMeshSyncTestFixture(t)
+	malformedID := base64.StdEncoding.EncodeToString([]byte("....."))
+	req := httptest.NewRequest(http.MethodGet, "/api/system/meshsync/resources/"+malformedID, nil)
+	req = mux.SetURLVars(req, map[string]string{"id": malformedID})
+	rec := httptest.NewRecorder()
+
+	h.GetMeshSyncResourceByID(rec, req, nil, nil, provider)
+
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected status 400 for malformed composite ID, got %d (body=%q)", rec.Code, rec.Body.String())
+	}
+}
+
 // TestGetMeshSyncResourceByID_NotFound verifies that querying a non-existent resource returns HTTP 404 Not Found.
 func TestGetMeshSyncResourceByID_NotFound(t *testing.T) {
 	h, provider, _ := newMeshSyncTestFixture(t)
